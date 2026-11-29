@@ -60,7 +60,7 @@ static async Task RunDemoAsync(IServiceProvider services, CancellationToken ct)
     var counter = services.GetRequiredService<SqlCommandCounter>();
     await services.GetRequiredService<AppDbContext>().Database.MigrateAsync(ct);
 
-    Console.WriteLine("Лабораторна робота №4. Телеметрія швидкості вітру.");
+    Console.WriteLine("Лабораторна робота №4, варіант 8. Телеметрія швидкості вітру.");
     if ((await repository.GetAllDevicesAsync(ct)).Count == 0)
     {
         foreach (var name in new[] { "sensor-07", "sensor-12", "sensor-19" })
@@ -105,4 +105,24 @@ static async Task RunDemoAsync(IServiceProvider services, CancellationToken ct)
         // Clean up the demonstration device even if the user cancels the run.
         Console.WriteLine($"  Видалено: {await repository.DeleteDeviceAsync(temporary.Id, CancellationToken.None)}");
     }
+
+    Console.WriteLine("\n--- А. Статистика за напрямками вітру ---");
+    var directions = await repository.GetDirectionStatisticsAsync(ct);
+    if (directions.Count == 0)
+        Console.WriteLine("  Немає показів із заданим напрямком.");
+    foreach (var entry in directions)
+        Console.WriteLine($"  {entry.Direction}: показів {entry.RecordsCount}, середня швидкість {entry.AverageSpeed:F2} м/с");
+
+    var direction = settings.Direction.Trim().ToUpperInvariant();
+    Console.WriteLine($"\n--- Б. Покази за напрямком {direction} для кожного пристрою ---");
+    counter.Reset();
+    var directionSummaries = await repository.GetDeviceDirectionSummariesAsync(direction, ct);
+    if (directionSummaries.Count == 0)
+        Console.WriteLine("  Пристроїв немає.");
+    foreach (var summary in directionSummaries)
+    {
+        var average = summary.AverageSpeed is double speed ? $"{speed:F2} м/с" : "немає даних";
+        Console.WriteLine($"  [{summary.Id}] {summary.Name}: показів {summary.RecordsCount}, середня швидкість {average}");
+    }
+    Console.WriteLine($"  SQL-команд: {counter.Count}");
 }

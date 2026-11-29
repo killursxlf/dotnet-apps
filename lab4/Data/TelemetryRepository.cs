@@ -68,6 +68,25 @@ public class TelemetryRepository(AppDbContext context) : ITelemetryRepository
         return true;
     }
 
+    public Task<List<DirectionStatistics>> GetDirectionStatisticsAsync(CancellationToken ct = default)
+        => context.Records
+            .Where(r => r.Direction != "")
+            .GroupBy(r => r.Direction)
+            .OrderByDescending(g => g.Average(r => r.Value))
+            .ThenBy(g => g.Key)
+            .Select(g => new DirectionStatistics(g.Key, g.Count(), g.Average(r => r.Value)))
+            .ToListAsync(ct);
+
+    public Task<List<DeviceDirectionSummary>> GetDeviceDirectionSummariesAsync(string direction,
+        CancellationToken ct = default)
+        => context.Devices.OrderBy(d => d.Id)
+            .Select(d => new DeviceDirectionSummary(
+                d.Id,
+                d.Name,
+                d.Records.Count(r => r.Direction == direction),
+                d.Records.Where(r => r.Direction == direction).Average(r => (double?)r.Value)))
+            .ToListAsync(ct);
+
     private static void ValidateName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

@@ -13,4 +13,7 @@ public interface ITelemetryRepository
     Task<List<DeviceSummary>> GetSummariesAsync(CancellationToken ct = default);
     Task<bool> RenameDeviceAsync(int id, string newName, CancellationToken ct = default);
     Task<bool> DeleteDeviceAsync(int id, CancellationToken ct = default);
+
+    Task<List<DirectionStatistics>> GetDirectionStatisticsAsync(CancellationToken ct = default);
+    Task<List<DeviceDirectionSummary>> GetDeviceDirectionSummariesAsync(string direction, CancellationToken ct = default);
 }
