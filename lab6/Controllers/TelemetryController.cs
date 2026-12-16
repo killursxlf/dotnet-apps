@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using FluentValidation;
+using IoTTelemetryLab.Security;
 using IoTTelemetryLab.Contracts;
 using IoTTelemetryLab.Data;
 using IoTTelemetryLab.Models;
@@ -49,6 +50,7 @@ public class TelemetryController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Policies.CanWriteReadings)]
     public async Task<ActionResult<ReadingResponse>> Create(
         int deviceId, CreateReadingRequest request, CancellationToken ct)
     {
@@ -59,13 +61,16 @@ public class TelemetryController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        if (!User.IsInRole(Roles.Admin) && !User.HasClaim("direction", request.Direction!))
+            return Forbid();
+
         if (!await _repository.DeviceExistsAsync(deviceId, ct)) return NotFound();
 
         var timestamp = request.Timestamp is { } time
             ? time.Kind == DateTimeKind.Local ? time.ToUniversalTime() : DateTime.SpecifyKind(time, DateTimeKind.Utc)
             : DateTime.UtcNow;
 
-        var record = await _repository.AddReadingAsync(deviceId, request.Value!.Value, timestamp, ct);
+        var record = await _repository.AddReadingAsync(deviceId, request.Value!.Value, timestamp, request.Direction!, ct);
 
         _logger.LogInformation("Додано показ {ReadingId} пристрою {DeviceId}", record.Id, deviceId);
 
@@ -73,5 +78,5 @@ public class TelemetryController : ControllerBase
     }
 
     private static ReadingResponse ToResponse(TelemetryRecord r)
-        => new(r.Id, r.DeviceId, r.Value, DateTime.SpecifyKind(r.Timestamp, DateTimeKind.Utc));
+        => new(r.Id, r.DeviceId, r.Value, DateTime.SpecifyKind(r.Timestamp, DateTimeKind.Utc), r.Direction);
 }

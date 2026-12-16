@@ -5,6 +5,7 @@ using IoTTelemetryLab.Data;
 using IoTTelemetryLab.Middleware;
 using IoTTelemetryLab.Models;
 using IoTTelemetryLab.Services;
+using IoTTelemetryLab.Security;
 using IoTTelemetryLab.Settings;
 using IoTTelemetryLab.Validation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -78,7 +79,13 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(Policies.CanWriteReadings, policy =>
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(Roles.Admin) ||
+            context.User.HasClaim(c => c.Type == "direction")));
+});
 
 var app = builder.Build();
 

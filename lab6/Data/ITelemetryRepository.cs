@@ -21,6 +21,6 @@ public interface ITelemetryRepository
     Task<DeviceSummary?> GetSummaryAsync(int id, CancellationToken ct = default);
     Task<List<TelemetryRecord>> GetReadingsAsync(int deviceId, int take, CancellationToken ct = default);
     Task<TelemetryRecord?> GetReadingAsync(int deviceId, int readingId, CancellationToken ct = default);
-    Task<TelemetryRecord> AddReadingAsync(int deviceId, double value, DateTime timestamp,
+    Task<TelemetryRecord> AddReadingAsync(int deviceId, double value, DateTime timestamp, string direction,
         CancellationToken ct = default);
 }

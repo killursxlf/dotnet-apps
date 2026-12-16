@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.Property(u => u.UserName).IsRequired().HasMaxLength(50);
             entity.Property(u => u.Role).IsRequired().HasMaxLength(20);
+            entity.Property(u => u.Scope).IsRequired().HasMaxLength(200).HasDefaultValue(string.Empty);
             entity.HasIndex(u => u.UserName).IsUnique();
         });
 

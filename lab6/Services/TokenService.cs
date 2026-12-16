@@ -35,6 +35,11 @@ public class TokenService : ITokenService
             new("role", user.Role)
         };
 
+        foreach (var value in user.Scope.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            claims.Add(new Claim("direction", value));
+        }
+
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
 
         var descriptor = new SecurityTokenDescriptor

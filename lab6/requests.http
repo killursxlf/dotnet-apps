@@ -14,6 +14,13 @@ Content-Type: application/json
 
 { "userName": "user", "password": "User#12345" }
 
+### 0.3 Вхід оператора
+# @name loginOperator
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "operator", "password": "Operator#12345" }
+
 ### 1. Список пристроїв
 GET {{host}}/api/devices
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
@@ -69,7 +76,7 @@ POST {{host}}/api/devices/1/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": 25.5 }
+{ "direction": "N", "value": 25.5 }
 
 ### Показ за ідентифікатором
 GET {{host}}/api/devices/1/readings/{{createReading.response.body.$.id}}
@@ -80,7 +87,7 @@ POST {{host}}/api/devices/9999/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": 25.5 }
+{ "direction": "N", "value": 25.5 }
 
 ### 12. Видалення пристрою (204), потім повторно (404)
 DELETE {{host}}/api/devices/{{createDevice.response.body.$.id}}
@@ -101,8 +108,6 @@ Authorization: Bearer {{loginAdmin.response.body.$.token}}
 ### Відсутній маршрут (404)
 GET {{host}}/api/stats/unknown
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
-
-
 
 ### 14. Порожня назва -> 400, errors.Name
 POST {{host}}/api/devices
@@ -138,28 +143,28 @@ POST {{host}}/api/devices/1/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{}
+{"direction": "E"}
 
 ### 20. Значення поза діапазоном -> 400
 POST {{host}}/api/devices/1/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": 1000000 }
+{ "direction": "N", "value": 1000000 }
 
 ### 21. Час у майбутньому -> 400
 POST {{host}}/api/devices/1/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": 25, "timestamp": "2099-01-01T00:00:00Z" }
+{ "direction": "N", "value": 25, "timestamp": "2099-01-01T00:00:00Z" }
 
 ### 22. Коректний показ -> 201
 POST {{host}}/api/devices/1/readings
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": 25 }
+{ "direction": "N", "value": 25 }
 
 ### 23. Неіснуючий маршрут -> 404 у форматі problem+json
 GET {{host}}/api/devices/abc
@@ -250,3 +255,51 @@ POST {{host}}/api/auth/register
 Content-Type: application/json
 
 { "userName": "newuser", "password": "Passw0rd1", "confirmPassword": "Passw0rd1" }
+
+### Без токена / N -> 401
+POST {{host}}/api/devices/1/readings
+Content-Type: application/json
+
+{"value": 12.5, "direction": "N"}
+
+### User / N -> 403
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginUser.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "N"}
+
+### Operator / S -> 403
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginOperator.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "S"}
+
+### Operator / N -> 201
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginOperator.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "N"}
+
+### Operator / E -> 201
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginOperator.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "E"}
+
+### Admin / W -> 201
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "W"}
+
+### Admin / X -> 400
+POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{"value": 12.5, "direction": "X"}

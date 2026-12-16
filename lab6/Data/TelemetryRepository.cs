@@ -128,10 +128,10 @@ public class TelemetryRepository(AppDbContext context) : ITelemetryRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(r => r.DeviceId == deviceId && r.Id == readingId, ct);
 
-    public async Task<TelemetryRecord> AddReadingAsync(int deviceId, double value, DateTime timestamp,
+    public async Task<TelemetryRecord> AddReadingAsync(int deviceId, double value, DateTime timestamp, string direction,
         CancellationToken ct = default)
     {
-        var record = new TelemetryRecord { DeviceId = deviceId, Value = value, Timestamp = timestamp };
+        var record = new TelemetryRecord { DeviceId = deviceId, Value = value, Timestamp = timestamp, Direction = direction };
         context.Records.Add(record);
         await context.SaveChangesAsync(ct);
         return record;

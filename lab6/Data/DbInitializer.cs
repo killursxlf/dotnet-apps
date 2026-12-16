@@ -11,10 +11,11 @@ public static class DbInitializer
 {
     private static readonly string[] DefaultDevices = { "sensor-07", "sensor-12", "sensor-19" };
 
-    private static readonly (string UserName, string Password, string Role)[] DefaultUsers =
+    private static readonly (string UserName, string Password, string Role, string Scope)[] DefaultUsers =
     {
-        ("admin", "Admin#12345", Roles.Admin),
-        ("user", "User#12345", Roles.User)
+        ("admin", "Admin#12345", Roles.Admin, ""),
+        ("user", "User#12345", Roles.User, ""),
+        ("operator", "Operator#12345", Roles.User, "N,E")
     };
 
     public static async Task InitializeAsync(IServiceProvider services, CancellationToken ct = default)
@@ -53,11 +54,11 @@ public static class DbInitializer
         var users = provider.GetRequiredService<IUserRepository>();
         var hasher = provider.GetRequiredService<IPasswordHasher<AppUser>>();
 
-        foreach (var (userName, password, role) in DefaultUsers)
+        foreach (var (userName, password, role, scope) in DefaultUsers)
         {
             if (await users.UserNameExistsAsync(userName, ct)) continue;
 
-            var user = new AppUser { UserName = userName, Role = role };
+            var user = new AppUser { UserName = userName, Role = role, Scope = scope };
             user.PasswordHash = hasher.HashPassword(user, password);
             await users.AddAsync(user, ct);
 
