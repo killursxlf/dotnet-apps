@@ -59,9 +59,6 @@ Content-Type: application/json
 ### 12. Видалення пристрою (204), потім повторно (404)
 DELETE {{host}}/api/devices/{{createDevice.response.body.$.id}}
 
-### 13. Коротке замикання Middleware
-GET {{host}}/ping
-
 ### А. Статистика за напрямками
 GET {{host}}/api/stats/directions
 
@@ -126,9 +123,6 @@ Content-Type: application/json
 
 ### 23. Неіснуючий маршрут -> 404 у форматі problem+json
 GET {{host}}/api/devices/abc
-
-### 24. Тимчасовий ендпоінт: виняток -> 500 problem+json
-GET {{host}}/api/diagnostics/error
 
 ### 25. Зайнята назва -> 409, Status409Conflict
 PUT {{host}}/api/devices/1
