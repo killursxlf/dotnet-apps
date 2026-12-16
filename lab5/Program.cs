@@ -1,12 +1,15 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using IoTTelemetryLab.Data;
 using IoTTelemetryLab.Middleware;
-using IoTTelemetryLab.Middleware;
 using IoTTelemetryLab.Settings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+});
 
 var csb = new SqliteConnectionStringBuilder(
     builder.Configuration.GetConnectionString("Default")
