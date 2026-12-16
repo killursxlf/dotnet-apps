@@ -20,6 +20,11 @@ public class DevicesController : ControllerBase
     public async Task<ActionResult<List<DeviceSummary>>> GetAll(CancellationToken ct)
         => await _repository.GetSummariesAsync(ct);
 
+    [HttpGet("direction-stats")]
+    public Task<List<DeviceDirectionSummary>> GetDirectionStats(
+        [FromQuery] string direction = "N", CancellationToken ct = default)
+        => _repository.GetDeviceDirectionSummariesAsync(direction.Trim().ToUpperInvariant(), ct);
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<DeviceSummary>> GetById(int id, CancellationToken ct)
     {
