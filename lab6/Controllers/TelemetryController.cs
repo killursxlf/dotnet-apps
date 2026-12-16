@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using FluentValidation;
 using IoTTelemetryLab.Contracts;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace IoTTelemetryLab.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/devices/{deviceId:int}/readings")]
 public class TelemetryController : ControllerBase
 {

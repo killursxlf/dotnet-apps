@@ -1,3 +1,5 @@
+using IoTTelemetryLab.Security;
+using Microsoft.AspNetCore.Authorization;
 using IoTTelemetryLab.Contracts;
 using IoTTelemetryLab.Data;
 using IoTTelemetryLab.Models;
@@ -6,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace IoTTelemetryLab.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class DevicesController : ControllerBase
 {
@@ -36,6 +39,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<DeviceSummary>> Create(DeviceNameRequest request, CancellationToken ct)
     {
         var name = request.Name.Trim();
@@ -57,6 +61,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Rename(int id, DeviceNameRequest request, CancellationToken ct)
     {
         var name = request.Name.Trim();
@@ -78,6 +83,7 @@ public class DevicesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var deleted = await _repository.DeleteDeviceAsync(id, ct);

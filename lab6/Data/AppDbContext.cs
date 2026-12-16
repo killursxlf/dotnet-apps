@@ -5,11 +5,19 @@ namespace IoTTelemetryLab.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<TelemetryRecord> Records => Set<TelemetryRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.Property(u => u.UserName).IsRequired().HasMaxLength(50);
+            entity.Property(u => u.Role).IsRequired().HasMaxLength(20);
+            entity.HasIndex(u => u.UserName).IsUnique();
+        });
+
         var devices = modelBuilder.Entity<Device>();
         devices.Property(d => d.Name).IsRequired().HasMaxLength(Device.MaxNameLength);
         devices.HasIndex(d => d.Name).IsUnique();

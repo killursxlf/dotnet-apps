@@ -1,149 +1,252 @@
 @host = http://localhost:5080
 
+### 0.1 Вхід адміністратора
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "admin", "password": "Admin#12345" }
+
+### 0.2 Вхід звичайного користувача
+# @name loginUser
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "user", "password": "User#12345" }
+
 ### 1. Список пристроїв
 GET {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 2. Один пристрій
 GET {{host}}/api/devices/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 3. Неіснуючий пристрій (404 з методу)
 GET {{host}}/api/devices/9999
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 4. Некоректний Id (404 від маршрутизації: обмеження :int)
 GET {{host}}/api/devices/abc
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 5. Створення пристрою (201 + заголовок Location)
 # @name createDevice
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-new" }
 
 ### 6. Дублікат назви (409)
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-new" }
 
 ### 7. Порожня назва (400)
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "   " }
 
 ### 8. Перейменування (204)
 PUT {{host}}/api/devices/{{createDevice.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-new-renamed" }
 
 ### 9. Покази пристрою, останні 5
 GET {{host}}/api/devices/1/readings?take=5
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 10. Додавання показу (201)
 # @name createReading
 POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "value": 25.5 }
 
 ### Показ за ідентифікатором
 GET {{host}}/api/devices/1/readings/{{createReading.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 11. Показ для неіснуючого пристрою (404)
 POST {{host}}/api/devices/9999/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "value": 25.5 }
 
 ### 12. Видалення пристрою (204), потім повторно (404)
 DELETE {{host}}/api/devices/{{createDevice.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### А. Статистика за напрямками
 GET {{host}}/api/stats/directions
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Б. Північний вітер для кожного пристрою
 GET {{host}}/api/devices/direction-stats?direction=N
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Порожня вибірка
 GET {{host}}/api/devices/direction-stats?direction=NE
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### Відсутній маршрут (404)
 GET {{host}}/api/stats/unknown
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-@validValue = 25
+
 
 ### 14. Порожня назва -> 400, errors.Name
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "   " }
 
 ### 15. Відсутнє поле name -> 400
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {}
 
 ### 16. Дублікат назви -> 409 (problem+json)
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-07" }
 
 ### 17. take = 0 -> 400
 GET {{host}}/api/devices/1/readings?take=0
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 18. take = 1000 -> 400
 GET {{host}}/api/devices/1/readings?take=1000
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 19. Показ без value -> 400
 POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {}
 
 ### 20. Значення поза діапазоном -> 400
 POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "value": 1000000 }
 
 ### 21. Час у майбутньому -> 400
 POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": {{validValue}}, "timestamp": "2099-01-01T00:00:00Z" }
+{ "value": 25, "timestamp": "2099-01-01T00:00:00Z" }
 
 ### 22. Коректний показ -> 201
 POST {{host}}/api/devices/1/readings
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
-{ "value": {{validValue}} }
+{ "value": 25 }
 
 ### 23. Неіснуючий маршрут -> 404 у форматі problem+json
 GET {{host}}/api/devices/abc
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
 ### 25. Зайнята назва -> 409, Status409Conflict
 PUT {{host}}/api/devices/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-12" }
 
 ### 26. Успішне перейменування -> 204
 PUT {{host}}/api/devices/2
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-13" }
 
 ### 27. Додавання нового пристрою -> 201
+# @name extraDevice
 POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 { "name": "sensor-08" }
 
-### 28. Видалення пристрою -> 201 (перший раз), 404 (наступні рази)
-DELETE {{host}}/api/devices/8
+### 28. Видалення пристрою -> 204 (перший раз), 404 (наступні рази)
+DELETE {{host}}/api/devices/{{extraDevice.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### 30. Без токена -> 401
+GET {{host}}/api/devices
+
+### 31. Невірний пароль -> 401
+POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{}
+{ "userName": "admin", "password": "wrong" }
+
+### 32. Звичайний користувач читає -> 200
+GET {{host}}/api/devices
+Authorization: Bearer {{loginUser.response.body.$.token}}
+
+### 33. Звичайний користувач створює пристрій -> 403
+POST {{host}}/api/devices
+Authorization: Bearer {{loginUser.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "from-user" }
+
+### 34. Адміністратор створює пристрій -> 201
+# @name adminDevice
+POST {{host}}/api/devices
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "from-admin" }
+
+### 35. Звичайний користувач видаляє -> 403
+DELETE {{host}}/api/devices/{{adminDevice.response.body.$.id}}
+Authorization: Bearer {{loginUser.response.body.$.token}}
+
+### 36. Адміністратор видаляє -> 204
+DELETE {{host}}/api/devices/{{adminDevice.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### 37. Реєстрація: паролі не збігаються -> 400, errors.ConfirmPassword
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "newuser", "password": "Passw0rd1", "confirmPassword": "Passw0rd2" }
+
+### 38. Реєстрація: короткий пароль -> 400, errors.Password
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "newuser", "password": "abc1", "confirmPassword": "abc1" }
+
+### 39. Реєстрація: успіх -> 201, роль User
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "newuser", "password": "Passw0rd1", "confirmPassword": "Passw0rd1" }
+
+### 40. Повторна реєстрація -> 409
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "userName": "newuser", "password": "Passw0rd1", "confirmPassword": "Passw0rd1" }
