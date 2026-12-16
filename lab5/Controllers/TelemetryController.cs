@@ -42,7 +42,9 @@ public class TelemetryController : ControllerBase
     {
         if (!await _repository.DeviceExistsAsync(deviceId, ct)) return NotFound();
 
-        var timestamp = request.Timestamp ?? DateTime.UtcNow;
+        var timestamp = request.Timestamp is { } time
+            ? time.Kind == DateTimeKind.Local ? time.ToUniversalTime() : DateTime.SpecifyKind(time, DateTimeKind.Utc)
+            : DateTime.UtcNow;
         var record = await _repository.AddReadingAsync(deviceId, request.Value, timestamp, ct);
 
         return CreatedAtAction(
@@ -52,5 +54,5 @@ public class TelemetryController : ControllerBase
     }
 
     private static ReadingResponse ToResponse(TelemetryRecord r)
-        => new(r.Id, r.DeviceId, r.Value, r.Timestamp);
+        => new(r.Id, r.DeviceId, r.Value, DateTime.SpecifyKind(r.Timestamp, DateTimeKind.Utc));
 }
